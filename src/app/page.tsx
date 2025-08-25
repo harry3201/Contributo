@@ -25,24 +25,8 @@ import {
   Clock,
   TrendingUp
 } from 'lucide-react';
-import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/cjs/styles/prism';
-
-// Import languages
-import javascript from 'react-syntax-highlighter/dist/cjs/languages/prism/javascript';
-import typescript from 'react-syntax-highlighter/dist/cjs/languages/prism/typescript';
-import python from 'react-syntax-highlighter/dist/cjs/languages/prism/python';
-import java from 'react-syntax-highlighter/dist/cjs/languages/prism/java';
-import cpp from 'react-syntax-highlighter/dist/cjs/languages/prism/cpp';
-import css from 'react-syntax-highlighter/dist/cjs/languages/prism/css';
-
-// Register languages
-SyntaxHighlighter.registerLanguage('javascript', javascript);
-SyntaxHighlighter.registerLanguage('typescript', typescript);
-SyntaxHighlighter.registerLanguage('python', python);
-SyntaxHighlighter.registerLanguage('java', java);
-SyntaxHighlighter.registerLanguage('cpp', cpp);
-SyntaxHighlighter.registerLanguage('css', css);
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 interface Message {
   id: string;
@@ -114,14 +98,12 @@ export default function ContributoApp() {
 
   useEffect(scrollToBottom, [messages]);
 
-  // Check system health on mount
   useEffect(() => {
     checkSystemHealth();
-    const interval = setInterval(checkSystemHealth, 30000); // Check every 30s
+    const interval = setInterval(checkSystemHealth, 30000);
     return () => clearInterval(interval);
   }, []);
 
-  // Auto-detect repo name from path
   useEffect(() => {
     if (debouncedRepoPath) {
       const pathParts = debouncedRepoPath.split(/[/\\]/);
@@ -240,30 +222,29 @@ export default function ContributoApp() {
           id: loadingToast
         });
         
-        // Add welcome message
         setMessages([{
           id: Date.now().toString(),
           type: 'assistant',
-          content: `🎉 **Welcome to ${repoName}!**
+          content: `Welcome to ${repoName}!
 
 I've successfully analyzed your codebase and found:
-- **${data.stats?.total_files || 0}** files
-- **${data.stats?.total_chunks || 0}** code chunks  
-- **${Object.keys(data.stats?.languages || {}).length}** programming languages
-- **Average complexity:** ${data.stats?.avg_complexity?.toFixed(1) || 0}/10
+- ${data.stats?.total_files || 0} files
+- ${data.stats?.total_chunks || 0} code chunks  
+- ${Object.keys(data.stats?.languages || {}).length} programming languages
+- Average complexity: ${data.stats?.avg_complexity?.toFixed(1) || 0}/10
 
-**What can I help you with?**
+What can I help you with?
 - Understand how specific features work
 - Find examples of patterns or implementations  
 - Get guidance for contributing new features
 - Learn about the codebase architecture
 - Debug issues or optimize code
 
-Just ask me anything about your code! 🚀`,
+Just ask me anything about your code!`,
           timestamp: new Date().toISOString()
         }]);
         
-        await checkSystemHealth(); // Refresh health status
+        await checkSystemHealth();
       } else {
         throw new Error(data.detail || 'Failed to index repository');
       }
@@ -286,7 +267,6 @@ Just ask me anything about your code! 🚀`,
 
     setMessages(prev => [...prev, userMessage]);
 
-    // Send to WebSocket
     wsRef.current?.send(JSON.stringify({
       query: inputMessage,
       model: selectedModel,
@@ -311,7 +291,6 @@ Just ask me anything about your code! 🚀`,
     let match;
 
     while ((match = codeBlockRegex.exec(content)) !== null) {
-      // Add text before code block
       if (match.index > lastIndex) {
         const textContent = content.slice(lastIndex, match.index);
         parts.push(
@@ -321,7 +300,6 @@ Just ask me anything about your code! 🚀`,
         );
       }
 
-      // Add code block
       const language = match[1] || 'text';
       const code = match[2];
       parts.push(
@@ -343,7 +321,6 @@ Just ask me anything about your code! 🚀`,
       lastIndex = match.index + match[0].length;
     }
 
-    // Add remaining text
     if (lastIndex < content.length) {
       parts.push(
         <div key={`text-${lastIndex}`} className="whitespace-pre-wrap">
@@ -375,12 +352,12 @@ Just ask me anything about your code! 🚀`,
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: idx * 0.1 }}
-            className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-primary-500"
+            className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-blue-500"
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-primary-600" />
-                <code className="text-sm font-mono text-primary-700 dark:text-primary-300">
+                <FileText className="w-4 h-4 text-blue-600" />
+                <code className="text-sm font-mono text-blue-700 dark:text-blue-300">
                   {result.file_path}
                 </code>
                 <span className="text-xs px-2 py-1 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
@@ -429,7 +406,7 @@ Just ask me anything about your code! 🚀`,
         <div className={`
           max-w-[85%] rounded-2xl px-4 py-3
           ${isUser 
-            ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white ml-12' 
+            ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white ml-12' 
             : isStatus 
               ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 mx-auto text-center text-sm'
               : isError
@@ -438,7 +415,7 @@ Just ask me anything about your code! 🚀`,
           }
         `}>
           {!isUser && !isStatus && !isError && (
-            <div className="flex items-center gap-2 mb-2 text-primary-600 dark:text-primary-400">
+            <div className="flex items-center gap-2 mb-2 text-blue-600 dark:text-blue-400">
               <Bot className="w-4 h-4" />
               <span className="font-medium">Contributo</span>
             </div>
@@ -461,9 +438,9 @@ Just ask me anything about your code! 🚀`,
           {message.metadata && (
             <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-500">
               <div className="flex items-center gap-4">
-                <span>🔍 {message.metadata.total_results} results</span>
-                <span>🗣️ {message.metadata.languages?.join(', ')}</span>
-                <span>⚡ {message.metadata.model_used}</span>
+                <span>Search: {message.metadata.total_results} results</span>
+                <span>Languages: {message.metadata.languages?.join(', ')}</span>
+                <span>Model: {message.metadata.model_used}</span>
               </div>
             </div>
           )}
@@ -538,7 +515,7 @@ Just ask me anything about your code! 🚀`,
             className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700"
           >
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <Code className="w-5 h-5 text-primary-600" />
+              <Code className="w-5 h-5 text-blue-600" />
               Programming Languages
             </h3>
             <div className="space-y-3">
@@ -548,7 +525,7 @@ Just ask me anything about your code! 🚀`,
                   <div className="flex items-center gap-2">
                     <div className="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                       <div 
-                        className="bg-primary-500 h-2 rounded-full"
+                        className="bg-blue-500 h-2 rounded-full"
                         style={{ 
                           width: `${Math.min(100, (count / Math.max(...Object.values(stats.languages || {}))) * 100)}%` 
                         }}
@@ -569,7 +546,7 @@ Just ask me anything about your code! 🚀`,
             className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700"
           >
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <Brain className="w-5 h-5 text-secondary-600" />
+              <Brain className="w-5 h-5 text-purple-600" />
               Code Structure
             </h3>
             <div className="space-y-3">
@@ -579,7 +556,7 @@ Just ask me anything about your code! 🚀`,
                   <div className="flex items-center gap-2">
                     <div className="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                       <div 
-                        className="bg-secondary-500 h-2 rounded-full"
+                        className="bg-purple-500 h-2 rounded-full"
                         style={{ 
                           width: `${Math.min(100, (count / Math.max(...Object.values(stats.chunk_types || {}))) * 100)}%` 
                         }}
@@ -598,10 +575,10 @@ Just ask me anything about your code! 🚀`,
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-primary-50 to-secondary-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-xl"
+          className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-xl"
         >
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <Clock className="w-5 h-5 text-accent-600" />
+            <Clock className="w-5 h-5 text-orange-600" />
             Last Updated
           </h3>
           <p className="text-gray-600 dark:text-gray-300">
@@ -694,7 +671,7 @@ Just ask me anything about your code! 🚀`,
   );
 
   return (
-    <div className="min-h-screen bg-gradient-mesh dark:bg-gradient-mesh-dark">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       <Toaster 
         position="top-right"
         toastOptions={{
@@ -706,11 +683,10 @@ Just ask me anything about your code! 🚀`,
         }}
       />
 
-      {/* Header */}
       <motion.header 
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-lg border-b border-white/20 sticky top-0 z-50"
+        className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-lg border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
@@ -718,11 +694,11 @@ Just ask me anything about your code! 🚀`,
               className="flex items-center gap-3"
               whileHover={{ scale: 1.05 }}
             >
-              <div className="bg-gradient-to-r from-primary-500 to-secondary-500 p-2 rounded-xl">
+              <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-2 rounded-xl">
                 <Code className="w-8 h-8 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                   Contributo
                 </h1>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -742,9 +718,9 @@ Just ask me anything about your code! 🚀`,
               </div>
 
               {systemHealth?.indexed_chunks > 0 && (
-                <div className="flex items-center gap-2 px-3 py-1 bg-primary-100 dark:bg-primary-900 rounded-full">
-                  <Sparkles className="w-4 h-4 text-primary-600" />
-                  <span className="text-sm text-primary-700 dark:text-primary-300">
+                <div className="flex items-center gap-2 px-3 py-1 bg-blue-100 dark:bg-blue-900 rounded-full">
+                  <Sparkles className="w-4 h-4 text-blue-600" />
+                  <span className="text-sm text-blue-700 dark:text-blue-300">
                     {systemHealth.indexed_chunks} chunks indexed
                   </span>
                 </div>
@@ -752,7 +728,6 @@ Just ask me anything about your code! 🚀`,
             </div>
           </div>
 
-          {/* Navigation Tabs */}
           <nav className="flex space-x-8 mt-4">
             {['chat', 'analytics', 'settings'].map((tab) => (
               <button
@@ -760,7 +735,7 @@ Just ask me anything about your code! 🚀`,
                 onClick={() => setActiveTab(tab as any)}
                 className={`pb-2 text-sm font-medium capitalize transition-colors border-b-2 ${
                   activeTab === tab
-                    ? 'border-primary-500 text-primary-600 dark:text-primary-400'
+                    ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                     : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
                 }`}
               >
@@ -771,7 +746,6 @@ Just ask me anything about your code! 🚀`,
         </div>
       </motion.header>
 
-      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <AnimatePresence mode="wait">
           {activeTab === 'chat' && (
@@ -782,15 +756,14 @@ Just ask me anything about your code! 🚀`,
               exit={{ opacity: 0, y: -20 }}
               className="grid grid-cols-1 lg:grid-cols-4 gap-8"
             >
-              {/* Sidebar */}
               <div className="lg:col-span-1">
                 <motion.div
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20"
+                  className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-gray-700"
                 >
                   <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                    <Folder className="w-5 h-5 text-primary-600" />
+                    <Folder className="w-5 h-5 text-blue-600" />
                     Repository Setup
                   </h2>
 
@@ -804,7 +777,7 @@ Just ask me anything about your code! 🚀`,
                         value={repoPath}
                         onChange={(e) => setRepoPath(e.target.value)}
                         placeholder="/path/to/your/repository"
-                        className="w-full p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                        className="w-full p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                         disabled={isIndexing}
                       />
                     </div>
@@ -818,7 +791,7 @@ Just ask me anything about your code! 🚀`,
                         value={repoName}
                         onChange={(e) => setRepoName(e.target.value)}
                         placeholder="My Awesome Project"
-                        className="w-full p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                        className="w-full p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                         disabled={isIndexing}
                       />
                     </div>
@@ -828,7 +801,7 @@ Just ask me anything about your code! 🚀`,
                       whileTap={{ scale: 0.98 }}
                       onClick={handleIndex}
                       disabled={isIndexing || !repoPath.trim()}
-                      className="w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-medium py-3 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-glow"
+                      className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium py-3 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg"
                     >
                       {isIndexing ? (
                         <div className="flex items-center justify-center gap-2">
@@ -851,7 +824,7 @@ Just ask me anything about your code! 🚀`,
                         <select
                           value={selectedModel}
                           onChange={(e) => setSelectedModel(e.target.value)}
-                          className="w-full p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                          className="w-full p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         >
                           {systemHealth.models.map(model => (
                             <option key={model} value={model}>
@@ -863,12 +836,11 @@ Just ask me anything about your code! 🚀`,
                     )}
                   </div>
 
-                  {/* Quick Tips */}
-                  <div className="mt-6 p-4 bg-primary-50 dark:bg-primary-900/20 rounded-lg">
-                    <h3 className="text-sm font-medium mb-2 text-primary-800 dark:text-primary-200">
-                      💡 Quick Tips
+                  <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <h3 className="text-sm font-medium mb-2 text-blue-800 dark:text-blue-200">
+                      Quick Tips
                     </h3>
-                    <ul className="text-xs text-primary-700 dark:text-primary-300 space-y-1">
+                    <ul className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
                       <li>• Ask about specific functions or classes</li>
                       <li>• Request code examples and best practices</li>
                       <li>• Get help with architecture understanding</li>
@@ -878,24 +850,22 @@ Just ask me anything about your code! 🚀`,
                 </motion.div>
               </div>
 
-              {/* Chat Interface */}
               <div className="lg:col-span-3">
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 h-[70vh] flex flex-col"
+                  className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 h-[70vh] flex flex-col"
                 >
-                  {/* Chat Header */}
                   <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Bot className="w-5 h-5 text-primary-600" />
+                      <Bot className="w-5 h-5 text-blue-600" />
                       <span className="font-medium">Chat with Contributo</span>
                     </div>
                     
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setShowFilters(!showFilters)}
-                        className="p-2 text-gray-500 hover:text-primary-600 transition-colors"
+                        className="p-2 text-gray-500 hover:text-blue-600 transition-colors"
                       >
                         <Filter className="w-4 h-4" />
                       </button>
@@ -905,12 +875,10 @@ Just ask me anything about your code! 🚀`,
                     </div>
                   </div>
 
-                  {/* Filters */}
                   <AnimatePresence>
                     {showFilters && renderFilters()}
                   </AnimatePresence>
 
-                  {/* Messages */}
                   <div className="flex-1 overflow-y-auto p-4">
                     {messages.length === 0 ? (
                       <div className="h-full flex items-center justify-center text-center">
@@ -925,7 +893,7 @@ Just ask me anything about your code! 🚀`,
                               ease: "easeInOut"
                             }}
                           >
-                            <Brain className="w-16 h-16 mx-auto mb-4 text-primary-500 opacity-50" />
+                            <Brain className="w-16 h-16 mx-auto mb-4 text-blue-500 opacity-50" />
                           </motion.div>
                           <h3 className="text-lg font-medium text-gray-600 dark:text-gray-300 mb-2">
                             Welcome to Contributo!
@@ -944,7 +912,6 @@ Just ask me anything about your code! 🚀`,
                     )}
                   </div>
 
-                  {/* Input */}
                   <div className="p-4 border-t border-gray-200 dark:border-gray-700">
                     <div className="flex gap-3">
                       <div className="flex-1 relative">
@@ -959,7 +926,7 @@ Just ask me anything about your code! 🚀`,
                               : "Index a repository first to start chatting"
                           }
                           disabled={!isConnected || !systemHealth?.indexed_chunks}
-                          className="w-full p-3 pr-12 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none transition-all"
+                          className="w-full p-3 pr-12 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none transition-all"
                           rows={1}
                           style={{ minHeight: '48px', maxHeight: '120px' }}
                         />
@@ -969,7 +936,7 @@ Just ask me anything about your code! 🚀`,
                         whileTap={{ scale: 0.95 }}
                         onClick={handleSendMessage}
                         disabled={!inputMessage.trim() || !isConnected}
-                        className="bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white p-3 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-glow"
+                        className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white p-3 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg"
                       >
                         <Send className="w-5 h-5" />
                       </motion.button>
@@ -997,10 +964,10 @@ Just ask me anything about your code! 🚀`,
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-lg rounded-2xl p-8 shadow-xl border border-white/20"
+              className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-gray-700"
             >
               <h2 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                <Settings className="w-6 h-6 text-primary-600" />
+                <Settings className="w-6 h-6 text-blue-600" />
                 Settings & Configuration
               </h2>
               
@@ -1039,21 +1006,12 @@ Just ask me anything about your code! 🚀`,
                 </div>
 
                 <div>
-                <div>
                   <h3 className="text-lg font-semibold mb-4">Installation Guide</h3>
                   <div className="space-y-4">
                     <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                       <h4 className="font-medium mb-2">1. Install Ollama</h4>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                        Download and install Ollama from{' '}
-                        <a 
-                          href="https://ollama.ai" 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 underline"
-                        >
-                          ollama.ai
-                        </a>
+                        Download and install Ollama from ollama.ai
                       </p>
                       <div className="bg-gray-900 text-green-400 p-3 rounded font-mono text-sm">
                         # macOS<br/>
@@ -1092,7 +1050,7 @@ Just ask me anything about your code! 🚀`,
                   <h3 className="text-lg font-semibold mb-4">Performance Tips</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-                      <h4 className="font-medium mb-2">🚀 Speed Optimization</h4>
+                      <h4 className="font-medium mb-2">Speed Optimization</h4>
                       <ul className="text-sm space-y-1 text-gray-600 dark:text-gray-400">
                         <li>• Use SSD storage for index files</li>
                         <li>• Close other resource-heavy apps</li>
@@ -1100,7 +1058,7 @@ Just ask me anything about your code! 🚀`,
                       </ul>
                     </div>
                     <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                      <h4 className="font-medium mb-2">💾 Memory Management</h4>
+                      <h4 className="font-medium mb-2">Memory Management</h4>
                       <ul className="text-sm space-y-1 text-gray-600 dark:text-gray-400">
                         <li>• Recommended: 8GB+ RAM</li>
                         <li>• Large repos: 16GB+ RAM</li>
@@ -1117,12 +1075,3 @@ Just ask me anything about your code! 🚀`,
     </div>
   );
 }
-                  -xs text-gray-500">
-                  lines {result.start_line}-{result.end_line}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
-                  {result.language}
-                </span>
-                <span className="text
